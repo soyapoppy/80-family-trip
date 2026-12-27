@@ -103,7 +103,7 @@ function draw(){
  $('top').innerHTML=`<h1>${D.d}일 ${D.w}요일<br>${D.t}</h1><p class="drive">차 타는 시간 모두 <b>${hm(tot)}</b></p>`+
  (D.ask?`<section class="ask"><b>아직 안 정함</b><p>${D.ask}</p><div class="pick">${D.v.map((q,i)=>`<button type="button" id="p${i}" aria-pressed="${i===vi}">${q.name}</button>`).join('')}</div><p class="note">${v.note}</p></section>`:'');
  if(D.ask)D.v.forEach((q,i)=>$('p'+i).onclick=()=>{vi=i;draw()});
- $('list').innerHTML=v.rows.map(x=>x.n?`<li class="s${LODGE.includes(x.k)?' stay':''}">${head(x,v.rows)}<div class="act"><button type="button" data-n="${x.n}">지도에서 보기</button>${x.k?`<a href="${url(x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}</div></li>`
+ $('list').innerHTML=v.rows.map(x=>x.n?`<li class="s${LODGE.includes(x.k)?' stay':''}">${head(x,v.rows)}<div class="act"><button type="button" data-n="${x.n}">지도에서 보기</button>${x.k?`<a href="${url(x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}</div>${PLACE[x.k]?`<div class="act"><a href="https://m.place.naver.com/place/${PLACE[x.k]}/home" target="_blank" rel="noopener">장소 바로</a></div>`:''}</li>`
   :`<li class="g" style="--c:${x.c}">${x.m?(x.w||'차로')+' '+hm(x.m):x.w}${x.also?', '+x.also:''}</li>`).join('');
  $('list').querySelectorAll('.top').forEach(b=>b.onclick=()=>fold(b));
  $('list').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>full(list.findIndex(s=>String(s.n)===b.dataset.n)));
@@ -123,7 +123,7 @@ function show(){
 function now(){const s=list[at];$('now').innerHTML=s?`${s.n==='am'?'':s.n+'번 · '}${s.x.time}<button type="button" id="tocard" aria-label="${s.x.t} 카드 보기"><strong>${s.x.t}</strong></button>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;if(s)$('tocard').onclick=()=>card(s.n);$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
 // 큰 지도를 닫고 그 장소 카드로 간다
 function card(n){shut();const c=$('list').querySelector(`[data-n="${n}"]`).closest('li');requestAnimationFrame(()=>{c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')})}
-function step(i){at=i;if(i<0){M.pick(null);M.fit(null,600)}else M.go(list[i]);now()}
+function step(i){at=i;if(i<0){M.pick(null);M.fit(null)}else M.go(list[i]);now()}
 function full(i=-1){if(!M)return;if(!open){open=true;$('mapbox').classList.add('open');document.body.classList.add('open');M.free(true);try{location.hash='map'}catch(e){}}step(i)}
 function shut(){if(!open)return;open=false;$('mapbox').classList.remove('open');document.body.classList.remove('open');M.free(false);M.pick(null);M.fit(parts()[view].n);if(location.hash==='#map')try{history.replaceState(null,'','#d'+D.d)}catch(e){}}
 $('close').onclick=shut;$('all').onclick=()=>step(-1);$('prev').onclick=()=>step(at-1);$('next').onclick=()=>step(at+1);

@@ -100,7 +100,7 @@ return async function(box,onPin){
   },
   fit(ns,ms=0){const b=new maplibregl.LngLatBounds();stops.filter(s=>!ns||ns.includes(s.n)).forEach(s=>b.extend(s.at));
    if(!ns||ns.length>1)map.getSource('route');map.fitBounds(b,{padding:{top:52,bottom:52,left:46,right:46},maxZoom:16,duration:ms})},
-  go(s,zoom=16.6){sel=s;map.easeTo({center:s.at,zoom:Math.max(zoom,0),duration:700});pins()},
+  go(s,zoom=16.6){sel=s;map.jumpTo({center:s.at,zoom});pins()},
   pick(s){sel=s;pins()},
   free(on){for(const h of ['dragPan','touchZoomRotate','doubleClickZoom','scrollZoom','boxZoom','keyboard'])map[h][on?'enable':'disable']();if(on)map.touchZoomRotate.disableRotation();map.resize()}
  };
