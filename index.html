@@ -104,7 +104,7 @@ function draw(){
  $('top').innerHTML=`<h1>${D.d}일 ${D.w}요일<br>${D.t}</h1><p class="drive">차 타는 시간 모두 <b>${hm(tot)}</b></p>`+
  (D.ask?`<section class="ask"><b>아직 안 정함</b><p>${D.ask}</p><div class="pick">${D.v.map((q,i)=>`<button type="button" id="p${i}" aria-pressed="${i===vi}">${q.name}</button>`).join('')}</div><p class="note">${v.note}</p></section>`:'');
  if(D.ask)D.v.forEach((q,i)=>$('p'+i).onclick=()=>{vi=i;draw()});
- $('list').innerHTML=v.rows.map(x=>x.n?`<li class="s${LODGE.includes(x.k)?' stay':''}">${head(x,v.rows)}<div class="act"><button type="button" data-n="${x.n}">지도에서 보기</button>${x.k?`<a href="${url(x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}</div></li>`
+ $('list').innerHTML=v.rows.map(x=>x.n?`<li class="s${LODGE.includes(x.k)?' stay':''}">${head(x,v.rows)}<div class="act"><button type="button" data-n="${x.n}">지도에서 보기</button>${x.k?`<a href="${url(x.k)}" target="_blank" rel="noopener">자세히</a>`:''}</div></li>`
   :`<li class="g" style="--c:${x.c}">${x.m?(x.w||'차로')+' '+hm(x.m):x.w}${x.also?', '+x.also:''}</li>`).join('');
  $('list').querySelectorAll('.top').forEach(b=>b.onclick=()=>fold(b));
  $('list').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>full(list.findIndex(s=>String(s.n)===b.dataset.n)));
@@ -121,7 +121,7 @@ function show(){
   if(key)L.push({key,c:x.c,dash:/^(kong-uh|crab-uh|mipo-cafe|cafe-mipo|uh-bay|bay-obok|obok-uh)$/.test(key)})});
  M.day(list,L);M.fit(parts()[view].n);
 }
-function now(){const s=list[at];$('now').innerHTML=s?`${s.n==='am'?'':s.n+'번 · '}${s.x.time}<button type="button" id="tocard" aria-label="${s.x.t} 카드 보기"><strong>${s.x.t}</strong></button>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;if(s)$('tocard').onclick=()=>card(s.n);$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
+function now(){const s=list[at];$('now').innerHTML=s?`${s.n==='am'?'':s.n+'번 · '}${s.x.time}<button type="button" id="tocard" aria-label="${s.x.t} 카드 보기"><strong>${s.x.t}</strong></button>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">자세히</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;if(s)$('tocard').onclick=()=>card(s.n);$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
 // 큰 지도를 닫고 그 장소 카드로 간다
 function card(n){shut();const c=$('list').querySelector(`[data-n="${n}"]`).closest('li');requestAnimationFrame(()=>{c.scrollIntoView();c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')})}
 function step(i){at=i;if(i<0){M.pick(null);M.fit(null)}else M.go(list[i]);now()}
@@ -133,7 +133,7 @@ $('map').addEventListener('click',()=>{if(!open)full()});
 $('map').addEventListener('touchmove',e=>{if(!open&&e.touches.length>1){e.preventDefault();full()}},{passive:false});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 addEventListener('hashchange',()=>{if(location.hash==='#map')return;if(open)return shut();const d=DAYS.find(d=>'#d'+d.d===location.hash);if(d&&d!==D){D=d;vi=0;draw()}});
-function pictures(){$('big').hidden=true;$('views').innerHTML='';$('hold').style.height='auto';$('hold').innerHTML='<p class="drive">이 휴대폰에서는 지도가 안 떠요. 아래 순서에서 네이버지도를 눌러 주세요.</p>';$('list').querySelectorAll('[data-n]').forEach(b=>b.hidden=true)}
+function pictures(){$('big').hidden=true;$('views').innerHTML='';$('hold').style.height='auto';$('hold').innerHTML='<p class="drive">이 휴대폰에서는 지도가 안 떠요. 아래 순서에서 자세히를 눌러 주세요.</p>';$('list').querySelectorAll('[data-n]').forEach(b=>b.hidden=true)}
 draw();
 RealMap($('map'),ss=>{const i=list.indexOf(ss[0]);if(ss.length>1){if(!open)full();at=i;M.pick(ss[0]);M.fit([...new Set(ss.map(s=>s.n))]);now();return}full(i)})
  .then(m=>{M=m;window.TRIP=m;$('wait').remove();M.free(false);show()}).catch(e=>{console.warn(e);M=null;bad=true;pictures()});
