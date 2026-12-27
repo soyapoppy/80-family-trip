@@ -83,7 +83,7 @@ footer{padding:22px 16px 40px;color:var(--sub);font-size:17px}footer a{color:inh
 <script>{
 const $=i=>document.getElementById(i),hm=n=>n<60?n+'분':Math.floor(n/60)+'시간'+(n%60?' '+n%60+'분':'');
 // 아이폰에서 앱 말고 웹으로 열리는 주소(사용자가 확인함)
-const url=k=>'https://m.map.naver.com/search2/search.naver?query='+encodeURIComponent(N[k]);
+const url=k=>PLACE[k]?`https://m.place.naver.com/place/${PLACE[k]}/home`:'https://m.map.naver.com/search2/search.naver?query='+encodeURIComponent(N[k]);
 let D=DAYS.find(d=>'#d'+d.d===location.hash)||DAYS[0],vi=0,view=0,M=null,open=false,at=-1,list=[],bad=false;
 const V=()=>D.v[vi],spot=x=>x.k||STAY[x.t];
 function times(rows){let pm=false,last=0;for(const x of rows){if(!x.h)continue;const v=parseInt(x.h);if(v===12||v<last)pm=true;last=v===12?0:v;x.time=(pm?'오후 ':'오전 ')+x.h}}
@@ -104,7 +104,7 @@ function draw(){
  $('top').innerHTML=`<h1>${D.d}일 ${D.w}요일<br>${D.t}</h1><p class="drive">차 타는 시간 모두 <b>${hm(tot)}</b></p>`+
  (D.ask?`<section class="ask"><b>아직 안 정함</b><p>${D.ask}</p><div class="pick">${D.v.map((q,i)=>`<button type="button" id="p${i}" aria-pressed="${i===vi}">${q.name}</button>`).join('')}</div><p class="note">${v.note}</p></section>`:'');
  if(D.ask)D.v.forEach((q,i)=>$('p'+i).onclick=()=>{vi=i;draw()});
- $('list').innerHTML=v.rows.map(x=>x.n?`<li class="s${LODGE.includes(x.k)?' stay':''}">${head(x,v.rows)}<div class="act"><button type="button" data-n="${x.n}">지도에서 보기</button>${x.k?`<a href="${url(x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}</div>${PLACE[x.k]?`<div class="act"><a href="https://m.place.naver.com/place/${PLACE[x.k]}/home" target="_blank" rel="noopener">장소 바로</a></div>`:''}</li>`
+ $('list').innerHTML=v.rows.map(x=>x.n?`<li class="s${LODGE.includes(x.k)?' stay':''}">${head(x,v.rows)}<div class="act"><button type="button" data-n="${x.n}">지도에서 보기</button>${x.k?`<a href="${url(x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}</div></li>`
   :`<li class="g" style="--c:${x.c}">${x.m?(x.w||'차로')+' '+hm(x.m):x.w}${x.also?', '+x.also:''}</li>`).join('');
  $('list').querySelectorAll('.top').forEach(b=>b.onclick=()=>fold(b));
  $('list').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>full(list.findIndex(s=>String(s.n)===b.dataset.n)));
