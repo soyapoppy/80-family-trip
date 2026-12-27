@@ -56,8 +56,6 @@ ol{list-style:none;margin:0;padding:0 16px}
 [aria-expanded=true] .more::after{transform:translateY(3px) rotate(225deg)}
 .info{margin:12px 0 4px}.info p{margin:0;font-size:21px;line-height:1.5}
 .info img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--sea)}.info small{display:block;margin:4px 0 10px;font-size:14px;line-height:1.3;color:var(--sub)}.info small a{color:inherit}
-.eat{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--bg);border:2px dashed #00695c}.eat span{display:block}.eat b{display:block}.eat strong{font-size:22px;margin:0}
-.eat a{display:grid;place-items:center;min-height:50px;margin-top:8px;border-radius:10px;background:#027a3c;color:#fff;text-decoration:none;font-weight:800;font-size:20px}
 .act{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-top:10px}
 .act button,.act a{min-height:54px;font-weight:800;border-radius:10px;font-size:20px}
 .act a{background:#027a3c;color:#fff;text-decoration:none;display:grid;place-items:center}
@@ -81,11 +79,13 @@ footer{padding:22px 16px 40px;color:var(--sub);font-size:17px}footer a{color:inh
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script><script src="map.js"></script>
 <script>{
 const $=i=>document.getElementById(i),hm=n=>n<60?n+'분':Math.floor(n/60)+'시간'+(n%60?' '+n%60+'분':'');
-const url=k=>WEB.includes(k)?'https://m.search.naver.com/search.naver?query='+encodeURIComponent(N[k]):'https://map.naver.com/p/search/'+encodeURIComponent(N[k]);
+const url=k=>'https://map.naver.com/p/search/'+encodeURIComponent(N[k]);
+// 웹으로 여는 후보: 1 중간 페이지를 거쳐 열기, 2 모바일 웹 지도 주소, 3 크롬을 지정해 열기(안드로이드만)
+const tests=k=>{const q=encodeURIComponent(N[k]),t=' target="_blank" rel="noopener"';return `<div class="act">`+[`href="go.html?q=${q}"${t}`,`href="https://m.map.naver.com/search2/search.naver?query=${q}"${t}`,...(/Android/.test(navigator.userAgent)?[`href="intent://map.naver.com/p/search/${q}#Intent;scheme=https;package=com.android.chrome;end"`]:[])].map((h,i)=>`<a ${h}>웹 ${i+1}</a>`).join('')+'</div>'};
 let D=DAYS.find(d=>'#d'+d.d===location.hash)||DAYS[0],vi=0,view=0,M=null,open=false,at=-1,list=[],bad=false;
 const V=()=>D.v[vi],spot=x=>x.k||STAY[x.t];
 function times(rows){let pm=false,last=0;for(const x of rows){if(!x.h)continue;const v=parseInt(x.h);if(v===12||v<last)pm=true;last=v===12?0:v;x.time=(pm?'오후 ':'오전 ')+x.h}}
-const face=x=>`<span class="h"><span class="n">${x.n}</span>${x.time}${LODGE.includes(x.k)?`<span class="tag">${HOUSE}숙소</span>`:''}</span><strong>${x.t}</strong><span class="d">${x.d}</span>`;
+const face=x=>`<span class="h">${x.am?'':`<span class="n">${x.n}</span>`}${x.time}${LODGE.includes(x.k)?`<span class="tag">${HOUSE}숙소</span>`:''}</span><strong>${x.t}</strong><span class="d">${x.d}</span>`;
 const word=k=>PHOTO[k]?'사진과 설명':'설명';
 // 같은 날 같은 곳에 다시 오면(숙소 빼고) 설명은 처음 카드에만
 const head=(x,rows)=>INFO[x.k]&&(LODGE.includes(x.k)||rows.find(r=>r.k===x.k)===x)?`<button type="button" class="top" data-k="${x.k}" aria-expanded="false" aria-controls="i${x.n}">${face(x)}<span class="more">${word(x.k)} 보기</span></button><div class="info" id="i${x.n}" hidden></div>`:face(x);
@@ -95,17 +95,17 @@ function fold(b){
  i.hidden=!o;b.setAttribute('aria-expanded',o);b.querySelector('.more').textContent=o?'접기':word(k)+' 보기';
 }
 function draw(){
- const v=V();times(v.rows);let no=0;list=v.rows.filter(x=>x.h).map(x=>({n:x.n=++no,t:x.t.replace('투썸 거제고현점','투썸'),at:SPOT[spot(x)],stay:LODGE.includes(x.k),x}));at=-1;view=0;
+ const v=V();times(v.rows);let no=0;list=v.rows.filter(x=>x.h).map(x=>({n:x.n=x.am?'am':++no,t:x.t.replace('투썸 거제고현점','투썸'),at:SPOT[spot(x)],stay:LODGE.includes(x.k),x}));at=-1;view=0;
  $('nav').innerHTML=DAYS.map(d=>`<button type="button" id="b${d.d}" aria-pressed="${d===D}" aria-label="${d.d}일 ${d.w}요일">${d.d}<small>${d.w}</small></button>`).join('');
  DAYS.forEach(d=>$('b'+d.d).onclick=()=>{D=d;vi=0;draw();scrollTo(0,0)});
  const tot=v.rows.reduce((a,x)=>a+(x.m&&x.w!=='택시로'?x.m:0),0);
  $('top').innerHTML=`<h1>${D.d}일 ${D.w}요일<br>${D.t}</h1><p class="drive">차 타는 시간 모두 <b>${hm(tot)}</b></p>`+
  (D.ask?`<section class="ask"><b>아직 안 정함</b><p>${D.ask}</p><div class="pick">${D.v.map((q,i)=>`<button type="button" id="p${i}" aria-pressed="${i===vi}">${q.name}</button>`).join('')}</div><p class="note">${v.note}</p></section>`:'');
  if(D.ask)D.v.forEach((q,i)=>$('p'+i).onclick=()=>{vi=i;draw()});
- $('list').innerHTML=v.rows.map(x=>x.n?`<li class="s${LODGE.includes(x.k)?' stay':''}">${head(x,v.rows)}${x.eat?`<div class="eat"><span><b>아침 ${x.eat[0].slice(3)}</b><strong>${x.eat[1]}</strong>${x.eat[2]}</span><a href="${url(x.eat[3])}" target="_blank" rel="noopener">네이버지도</a></div>`:''}<div class="act"><button type="button" data-n="${x.n}">지도에서 보기</button>${x.k?`<a href="${url(x.k)}" target="_blank" rel="noopener">${WEB.includes(x.k)?'네이버 보기':'네이버지도'}</a>`:''}</div></li>`
+ $('list').innerHTML=v.rows.map(x=>x.n?`<li class="s${LODGE.includes(x.k)?' stay':''}">${head(x,v.rows)}<div class="act"><button type="button" data-n="${x.n}">지도에서 보기</button>${x.k?`<a href="${url(x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}</div>${WEB.includes(x.k)?tests(x.k):''}</li>`
   :`<li class="g" style="--c:${x.c}">${x.m?(x.w||'차로')+' '+hm(x.m):x.w}${x.also?', '+x.also:''}</li>`).join('');
  $('list').querySelectorAll('.top').forEach(b=>b.onclick=()=>fold(b));
- $('list').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>full(list.findIndex(s=>s.n===+b.dataset.n)));
+ $('list').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>full(list.findIndex(s=>String(s.n)===b.dataset.n)));
  views();if(M)show();else if(bad)pictures();
 }
 const span=o=>{const i=list.map((s,i)=>o.includes(s.x.o)?i:-1).filter(i=>i>=0);let a=Math.min(...i),b=Math.max(...i);while(list[b+1]&&!list[b+1].x.o)b++;return list.slice(a,b+1).map(s=>s.n)};
@@ -116,10 +116,10 @@ function show(){
  const v=V(),L=[];let a=null;
  v.rows.forEach((x,i)=>{if(x.n){a=spot(x);return}
   const nx=v.rows[i+1],b=nx?spot(nx):null,al=k=>ALIAS[k]||k;let key=b?al(a)+'-'+al(b):a==='yang'?'yang-thek':'';
-  if(key)L.push({key,c:x.c,dash:/^(crab-uh|mipo-cafe|cafe-mipo|uh-bay|bay-obok|obok-uh)$/.test(key)})});
+  if(key)L.push({key,c:x.c,dash:/^(kong-uh|crab-uh|mipo-cafe|cafe-mipo|uh-bay|bay-obok|obok-uh)$/.test(key)})});
  M.day(list,L);M.fit(parts()[view].n);
 }
-function now(){const s=list[at];$('now').innerHTML=s?`${s.n}번 · ${s.x.time}<strong>${s.x.t}</strong>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
+function now(){const s=list[at];$('now').innerHTML=s?`${s.n==='am'?'':s.n+'번 · '}${s.x.time}<strong>${s.x.t}</strong>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
 function step(i){at=i;if(i<0){M.pick(null);M.fit(null,600)}else M.go(list[i]);now()}
 function full(i=-1){if(!M)return;if(!open){open=true;$('mapbox').classList.add('open');document.body.classList.add('open');M.free(true);try{location.hash='map'}catch(e){}}step(i)}
 function shut(){if(!open)return;open=false;$('mapbox').classList.remove('open');document.body.classList.remove('open');M.free(false);M.pick(null);M.fit(parts()[view].n);if(location.hash==='#map')try{history.replaceState(null,'','#d'+D.d)}catch(e){}}

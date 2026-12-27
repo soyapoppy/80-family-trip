@@ -77,9 +77,9 @@ return async function(box,onPin){
   g.forEach((o,i)=>{
    if(o.x<-40||o.y<-40||o.x>W+40||o.y>H+40)return;
    const b=document.createElement('button');b.type='button';b.className='pin'+(o.s.includes(sel)?' on':'')+(o.s.every(s=>s.stay)?' stay':'')+(o.s.length>1?' many':'');
-   const n=[...new Set(o.s.map(s=>s.n))];b.textContent=n.reduce((r,v)=>{const l=r[r.length-1];l&&v===l[1]+1?l[1]=v:r.push([v,v]);return r},[]).map(([a,z])=>a===z?a:z===a+1?a+'·'+z:a+'~'+z).join('·');
+   const n=[...new Set(o.s.map(s=>s.n))].filter(v=>v!=='am');b.textContent=(o.s.some(s=>s.n==='am')?'아침'+(n.length?'·':''):'')+n.reduce((r,v)=>{const l=r[r.length-1];l&&v===l[1]+1?l[1]=v:r.push([v,v]);return r},[]).map(([a,z])=>a===z?a:z===a+1?a+'·'+z:a+'~'+z).join('·');
    if(o.s.some(s=>s.stay))b.insertAdjacentHTML('afterbegin',HOUSE);
-   b.style.transform=`translate(${o.x}px,${o.y}px) translate(-50%,-50%)`;b.setAttribute('aria-label',o.s.map(s=>s.n+' '+s.t).join(', '));
+   b.style.transform=`translate(${o.x}px,${o.y}px) translate(-50%,-50%)`;b.setAttribute('aria-label',o.s.map(s=>(s.n==='am'?'아침':s.n)+' '+s.t).join(', '));
    b.onclick=e=>{e.stopPropagation();onPin(o.s)};layer.appendChild(b);
    const t=o.s.every(s=>s.t===o.s[0].t)?o.s[0].t:'';if(!t)return;
    const w=t.length*16+12,h=26;
