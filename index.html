@@ -112,7 +112,7 @@ function draw(){
 const span=o=>{const i=list.map((s,i)=>o.includes(s.x.o)?i:-1).filter(i=>i>=0);let a=Math.min(...i),b=Math.max(...i);while(list[b+1]&&!list[b+1].x.o)b++;return list.slice(a,b+1).map(s=>s.n)};
 const parts=()=>{const m=V().maps.map(([f,c])=>({f,c,n:span(MAPS[f].m.map(p=>p[0]))}));if(!m.some(p=>p.c==='하루 전체'))m.unshift({c:'하루 전체',n:null});else m.sort((a,b)=>(b.c==='하루 전체')-(a.c==='하루 전체'));if(m[0].c==='하루 전체')m[0].n=null;return m};
 function views(){const p=parts();$('views').innerHTML=p.length<2?'':p.map((q,i)=>`<button type="button" aria-pressed="${i===view}">${q.c==='하루 전체'?'전체':q.c.replace('부터 ','~').replace('까지','').replace('오전 경주 시내','경주 시내')}</button>`).join('');
- [...$('views').children].forEach((b,i)=>b.onclick=()=>{view=i;views();if(M)M.fit(p[i].n,600)})}
+ [...$('views').children].forEach((b,i)=>b.onclick=()=>{view=i;views();if(M)M.fit(p[i].n)})}
 function show(){
  const v=V(),L=[];let a=null;
  v.rows.forEach((x,i)=>{if(x.n){a=spot(x);return}
@@ -122,7 +122,7 @@ function show(){
 }
 function now(){const s=list[at];$('now').innerHTML=s?`${s.n==='am'?'':s.n+'번 · '}${s.x.time}<button type="button" id="tocard" aria-label="${s.x.t} 카드 보기"><strong>${s.x.t}</strong></button>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">네이버지도</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;if(s)$('tocard').onclick=()=>card(s.n);$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
 // 큰 지도를 닫고 그 장소 카드로 간다
-function card(n){shut();const c=$('list').querySelector(`[data-n="${n}"]`).closest('li');requestAnimationFrame(()=>{c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')})}
+function card(n){shut();const c=$('list').querySelector(`[data-n="${n}"]`).closest('li');requestAnimationFrame(()=>{c.scrollIntoView();c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')})}
 function step(i){at=i;if(i<0){M.pick(null);M.fit(null)}else M.go(list[i]);now()}
 function full(i=-1){if(!M)return;if(!open){open=true;$('mapbox').classList.add('open');document.body.classList.add('open');M.free(true);try{location.hash='map'}catch(e){}}step(i)}
 function shut(){if(!open)return;open=false;$('mapbox').classList.remove('open');document.body.classList.remove('open');M.free(false);M.pick(null);M.fit(parts()[view].n);if(location.hash==='#map')try{history.replaceState(null,'','#d'+D.d)}catch(e){}}
@@ -134,6 +134,6 @@ addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 addEventListener('hashchange',()=>{if(location.hash==='#map')return;if(open)return shut();const d=DAYS.find(d=>'#d'+d.d===location.hash);if(d&&d!==D){D=d;vi=0;draw()}});
 function pictures(){$('big').hidden=true;$('views').innerHTML='';$('hold').style.height='auto';$('hold').innerHTML='<p class="drive">이 휴대폰에서는 지도가 안 떠요. 아래 순서에서 네이버지도를 눌러 주세요.</p>';$('list').querySelectorAll('[data-n]').forEach(b=>b.hidden=true)}
 draw();
-RealMap($('map'),ss=>{const i=list.indexOf(ss[0]);if(ss.length>1){if(!open)full();at=i;M.pick(ss[0]);M.fit([...new Set(ss.map(s=>s.n))],600);now();return}full(i)})
+RealMap($('map'),ss=>{const i=list.indexOf(ss[0]);if(ss.length>1){if(!open)full();at=i;M.pick(ss[0]);M.fit([...new Set(ss.map(s=>s.n))]);now();return}full(i)})
  .then(m=>{M=m;window.TRIP=m;$('wait').remove();M.free(false);show()}).catch(e=>{console.warn(e);M=null;bad=true;pictures()});
 }</script></body></html>
