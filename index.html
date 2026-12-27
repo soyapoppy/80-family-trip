@@ -87,7 +87,7 @@ const url=k=>PLACE[k]?`https://m.place.naver.com/place/${PLACE[k]}/home`:'https:
 let D=DAYS.find(d=>'#d'+d.d===location.hash)||DAYS[0],vi=0,view=0,M=null,open=false,at=-1,list=[],bad=false;
 const V=()=>D.v[vi],spot=x=>x.k||STAY[x.t];
 function times(rows){let pm=false,last=0;for(const x of rows){if(!x.h)continue;const v=parseInt(x.h);if(v===12||v<last)pm=true;last=v===12?0:v;x.time=(pm?'오후 ':'오전 ')+x.h}}
-const face=x=>`<span class="h">${x.am?'':`<span class="n">${x.n}</span>`}${x.time}${LODGE.includes(x.k)?`<span class="tag">${HOUSE}숙소</span>`:''}</span><strong>${x.t}</strong><span class="d">${x.d}</span>`;
+const face=x=>`<span class="h"><span class="n">${x.n}</span>${x.time}${LODGE.includes(x.k)?`<span class="tag">${HOUSE}숙소</span>`:''}</span><strong>${x.t}</strong><span class="d">${x.d}</span>`;
 const word=k=>PHOTO[k]?'사진과 설명':'설명';
 // 같은 날 같은 곳에 다시 오면(숙소 빼고) 설명은 처음 카드에만
 const head=(x,rows)=>INFO[x.k]&&(LODGE.includes(x.k)||rows.find(r=>r.k===x.k)===x)?`<button type="button" class="top" data-k="${x.k}" aria-expanded="false" aria-controls="i${x.n}">${face(x)}<span class="more">${word(x.k)} 보기</span></button><div class="info" id="i${x.n}" hidden></div>`:face(x);
@@ -97,7 +97,7 @@ function fold(b){
  i.hidden=!o;b.setAttribute('aria-expanded',o);b.querySelector('.more').textContent=o?'접기':word(k)+' 보기';
 }
 function draw(){
- const v=V();times(v.rows);let no=0;list=v.rows.filter(x=>x.h).map(x=>({n:x.n=x.am?'am':++no,t:x.t.replace('투썸 거제고현점','투썸'),at:SPOT[spot(x)],stay:LODGE.includes(x.k),x}));at=-1;view=0;
+ const v=V();times(v.rows);let no=0;list=v.rows.filter(x=>x.h).map(x=>({n:x.n=++no,t:x.t.replace('투썸 거제고현점','투썸'),at:SPOT[spot(x)],stay:LODGE.includes(x.k),x}));at=-1;view=0;
  $('nav').innerHTML=DAYS.map(d=>`<button type="button" id="b${d.d}" aria-pressed="${d===D}" aria-label="${d.d}일 ${d.w}요일">${d.d}<small>${d.w}</small></button>`).join('');
  DAYS.forEach(d=>$('b'+d.d).onclick=()=>{D=d;vi=0;draw();scrollTo(0,0)});
  const tot=v.rows.reduce((a,x)=>a+(x.m&&x.w!=='택시로'?x.m:0),0);
@@ -121,7 +121,7 @@ function show(){
   if(key)L.push({key,c:x.c,dash:/^(kong-uh|crab-uh|mipo-cafe|cafe-mipo|uh-bay|bay-obok|obok-uh)$/.test(key)})});
  M.day(list,L);M.fit(parts()[view].n);
 }
-function now(){const s=list[at];$('now').innerHTML=s?`${s.n==='am'?'':s.n+'번 · '}${s.x.time}<button type="button" id="tocard" aria-label="${s.x.t} 카드 보기"><strong>${s.x.t}</strong></button>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">자세히</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;if(s)$('tocard').onclick=()=>card(s.n);$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
+function now(){const s=list[at];$('now').innerHTML=s?`${s.n}번 · ${s.x.time}<button type="button" id="tocard" aria-label="${s.x.t} 카드 보기"><strong>${s.x.t}</strong></button>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">자세히</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;if(s)$('tocard').onclick=()=>card(s.n);$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
 // 큰 지도를 닫고 그 장소 카드로 간다
 function card(n){shut();const c=$('list').querySelector(`[data-n="${n}"]`).closest('li');requestAnimationFrame(()=>{c.scrollIntoView();c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')})}
 function step(i){at=i;if(i<0){M.pick(null);M.fit(null)}else M.go(list[i]);now()}
