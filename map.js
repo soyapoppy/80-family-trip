@@ -3,7 +3,7 @@ const RealMap=(()=>{
 const pts=a=>{const o=[];let x=0,y=0;for(let i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o.push([x/1e5,y/1e5])}return o};
 const ft=(type,coordinates,properties)=>({type:'Feature',properties,geometry:{type,coordinates}});
 const poly=(rs,p)=>ft('Polygon',rs.map(pts),p),line=(a,p)=>ft('LineString',pts(a),p),fc=f=>({type:'FeatureCollection',features:f});
-const cache={},load=n=>cache[n]||=fetch(`geo/${n}.json?v=67202a9564`).then(r=>{if(!r.ok)throw Error(n);return r.json()}).catch(e=>{delete cache[n];throw e});
+const cache={},load=n=>cache[n]||=fetch(`geo/${n}.json?v=88f10c5a6f`).then(r=>{if(!r.ok)throw Error(n);return r.json()}).catch(e=>{delete cache[n];throw e});
 const FONT=['Apple SD Gothic Neo','Noto Sans KR','sans-serif'];
 const KIND=['#d9660b','#a0622d','#1e8449','#6a4fb3','#c0457d','#d63031','#2471c8','#5d6d7e','#6b7780'];
 const K=k=>['==',['get','k'],k];
@@ -68,17 +68,12 @@ return async function(box,onPin){
  map.touchZoomRotate.disableRotation();map.keyboard.disableRotation?.();
  KIND.forEach((c,i)=>map.addImage('k'+i,icon(c),{pixelRatio:1.5}));
  const layer=document.createElement('div');layer.className='pins';box.appendChild(layer);
- let stops=[],via=[],sel=null,seq=0;
+ let stops=[],sel=null,seq=0;
  function pins(){
   const W=box.clientWidth,H=box.clientHeight,g=[];
   for(const s of stops){const p=map.project(s.at);const near=g.find(o=>Math.abs(o.x-p.x)<38+9*o.s.length&&Math.abs(o.y-p.y)<34);near?near.s.push(s):g.push({x:p.x,y:p.y,s:[s]})}
   const used=g.map(o=>[o.x-19,o.y-19,o.x+19,o.y+19]),hit=(a,i)=>used.some((b,j)=>j!==i&&a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
   layer.innerHTML='';
-  via.forEach((s,i)=>{const p=map.project(s.at),w=s.t.length*15+16,h=26;if(p.x<0||p.y<0||p.x>W||p.y>H)return;
-   const c=[[p.x-w/2,p.y-12-h],[p.x-w/2,p.y+12],[p.x+12,p.y-h/2],[p.x-12-w,p.y-h/2],[p.x-w/2,p.y-40-h],[p.x-w/2,p.y+40]];if(i%2)c.unshift(c.splice(1,1)[0]);
-   const f=c.find(([x,y])=>x>2&&x+w<W-2&&y>2&&y+h<H-2&&!hit([x,y,x+w,y+h],-1));
-   const m=document.createElement('span');m.className='dot';m.style.transform=`translate(${p.x-6}px,${p.y-6}px) rotate(45deg)`;layer.appendChild(m);used.push([p.x-7,p.y-7,p.x+7,p.y+7]);
-   if(!f)return;const [x,y]=f;used.push([x,y,x+w,y+h]);const l=document.createElement('span');l.className='pass';l.textContent=s.t;l.style.transform=`translate(${x+w/2}px,${y}px) translate(-50%,0)`;layer.appendChild(l)});
   g.forEach((o,i)=>{
    if(o.x<-40||o.y<-40||o.x>W+40||o.y>H+40)return;
    const b=document.createElement('button');b.type='button';b.className='pin'+(o.s.includes(sel)?' on':'')+(o.s.every(s=>s.stay)?' stay':'')+(o.s.length>1?' many':'');
@@ -96,8 +91,8 @@ return async function(box,onPin){
  await new Promise((ok,no)=>{map.once('load',ok);map.once('error',e=>no(e.error||e))});
  const free=map.on('error',()=>{});
  return {map,
-  async day(list,lines,pass=[]){ // list: [{n,t,at}], lines: [{key,c,dash}]
-   const me=++seq;stops=list;via=pass;sel=null;pins();
+  async day(list,lines){ // list: [{n,t,at}], lines: [{key,c,dash}]
+   const me=++seq;stops=list;sel=null;pins();
    map.getSource('route').setData(fc(lines.filter(l=>routes[l.key]).map(l=>line(routes[l.key],{c:l.c,dash:l.dash?1:0}))));
    const need=Object.keys(AREA).filter(k=>list.some(s=>{const b=AREA[k];return s.at[0]>b[0]&&s.at[0]<b[2]&&s.at[1]>b[1]&&s.at[1]<b[3]}));
    const o=await Promise.all(need.map(k=>load(k).catch(()=>null)));
