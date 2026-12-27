@@ -31,6 +31,7 @@ h2{font-size:21px;margin:26px 16px 6px}
 .pin{position:absolute;left:0;top:0;min-width:36px;height:36px;padding:0 6px;border-radius:18px;background:#13242e;color:#fff;border:2px solid #fff;font-size:19px;font-weight:800;line-height:1;pointer-events:auto;box-shadow:0 1px 4px #0007}
 .pin::after{content:"";position:absolute;inset:-7px}.pin.stay{background:#00695c;border-radius:9px;display:flex;align-items:center;gap:2px}.pin.on{background:#d6127e;z-index:3}
 .name{position:absolute;left:0;top:0;white-space:nowrap;font-size:16px;line-height:24px;font-weight:800;color:#13242e;background:#fffffff2;border-radius:5px;padding:0 5px;box-shadow:0 1px 3px #0005}
+.pass{position:absolute;left:0;top:0;white-space:nowrap;font-size:15px;line-height:22px;font-weight:800;color:#0b3c8c;background:#dcebff;border:2px solid #0b3c8c;border-radius:4px;padding:0 5px}.dot{position:absolute;left:0;top:0;width:12px;height:12px;background:#dcebff;border:3px solid #0b3c8c;transform-origin:center}
 #wait{position:absolute;inset:0;z-index:4;display:grid;place-items:center;text-align:center;background:#d9eef6;font-weight:700;padding:20px}
 #copy{position:absolute;left:0;bottom:0;z-index:2;background:#ffffffd0;font-size:13px;line-height:1.3;padding:2px 6px}#copy a{color:#13242e}
 #big{display:block;width:calc(100% - 32px);margin:10px 16px 0;min-height:62px;background:#13242e;color:#fff;border-color:#13242e;font-size:22px;font-weight:800}
@@ -63,6 +64,7 @@ ol{list-style:none;margin:0;padding:0 16px}
 .act button,.act a{min-height:54px;font-weight:800;border-radius:10px;font-size:20px}
 .act a{background:#027a3c;color:#fff;text-decoration:none;display:grid;place-items:center}
 .g{margin:0 0 0 28px;padding:12px 0 12px 22px;border-left:8px solid var(--c);font-weight:700}
+.via{display:block;margin-top:6px;padding:8px 12px;border:2px solid #0b3c8c;border-radius:6px;background:#dcebff;color:#0b3c8c;font-weight:800}
 footer{padding:22px 16px 40px;color:var(--sub);font-size:17px}footer a{color:inherit}
 .pic{position:relative;margin:0 0 14px}.pic img{display:block;width:100%}
 .pic span{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;background:#13242e;color:#fff;border:2px solid #fff;display:grid;place-items:center;font-size:17px;font-weight:800}
@@ -78,8 +80,8 @@ footer{padding:22px 16px 40px;color:var(--sub);font-size:17px}footer a{color:inh
 <button type="button" id="big">지도 크게 보기</button>
 <h2>가는 순서</h2><ol id="list"></ol>
 <footer>초록색 네모는 숙소예요. 지도를 크게 열면 두 손가락으로 벌려서 골목과 가게 이름까지 볼 수 있어요. “다음”을 누르면 가는 곳을 차례로 보여 줘요.<br>시간은 조금씩 달라질 수 있어요. 차 타는 시간은 막히지 않을 때 기준이고, 지도의 길은 실제 내비와 조금 다를 수 있어요. 가게 이름은 공개 자료라서 빠졌거나 바뀐 곳이 있어요.</footer></div>
-<script src="maps.js?v=d59547444a"></script><script src="days.js?v=4fcae7ff62"></script><script src="spots.js?v=aa7b16db8d"></script><script src="info.js?v=4ce6dec315"></script>
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script><script src="map.js?v=853a03f663"></script>
+<script src="maps.js?v=d59547444a"></script><script src="days.js?v=29ba4993f1"></script><script src="spots.js?v=43f711cde3"></script><script src="info.js?v=4ce6dec315"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script><script src="map.js?v=a00c258408"></script>
 <script>{
 const $=i=>document.getElementById(i),hm=n=>n<60?n+'분':Math.floor(n/60)+'시간'+(n%60?' '+n%60+'분':'');
 // 아이폰에서 앱 말고 웹으로 열리는 주소(사용자가 확인함)
@@ -105,7 +107,7 @@ function draw(){
  (D.ask?`<section class="ask"><b>아직 안 정함</b><p>${D.ask}</p><div class="pick">${D.v.map((q,i)=>`<button type="button" id="p${i}" aria-pressed="${i===vi}">${q.name}</button>`).join('')}</div><p class="note">${v.note}</p></section>`:'');
  if(D.ask)D.v.forEach((q,i)=>$('p'+i).onclick=()=>{vi=i;draw()});
  $('list').innerHTML=v.rows.map(x=>x.n?`<li class="s${LODGE.includes(x.k)?' stay':''}">${head(x,v.rows)}<div class="act"><button type="button" data-n="${x.n}">지도에서 보기</button>${x.k?`<a href="${url(x.k)}" target="_blank" rel="noopener">자세히</a>`:''}</div></li>`
-  :`<li class="g" style="--c:${x.c}">${x.m?(x.w||'차로')+' '+hm(x.m):x.w}${x.also?', '+x.also:''}</li>`).join('');
+  :`<li class="g" style="--c:${x.c}">${x.m?(x.w||'차로')+' '+hm(x.m):x.w}${x.also?', '+x.also:''}${x.via?`<span class="via">${x.via}</span>`:''}</li>`).join('');
  $('list').querySelectorAll('.top').forEach(b=>b.onclick=()=>fold(b));
  $('list').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>full(list.findIndex(s=>String(s.n)===b.dataset.n)));
  views();if(M)show();else if(bad)pictures();
@@ -119,7 +121,7 @@ function show(){
  v.rows.forEach((x,i)=>{if(x.n){a=spot(x);return}
   const nx=v.rows[i+1],b=nx?spot(nx):null,al=k=>ALIAS[k]||k;let key=b?al(a)+'-'+al(b):a==='yang'?'yang-thek':'';
   if(key)L.push({key,c:x.c,dash:/^(kong-uh|crab-uh|mipo-cafe|cafe-mipo|uh-bay|bay-obok|obok-uh)$/.test(key)})});
- M.day(list,L);M.fit(parts()[view].n);
+ M.day(list,L,v.rows.some(x=>x.via)?VIA:[]);M.fit(parts()[view].n);
 }
 function now(){const s=list[at];$('now').innerHTML=s?`${s.n}번 · ${s.x.time}<button type="button" id="tocard" aria-label="${s.x.t} 카드 보기"><strong>${s.x.t}</strong></button>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">자세히</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;if(s)$('tocard').onclick=()=>card(s.n);$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
 // 큰 지도를 닫고 그 장소 카드로 간다
