@@ -75,8 +75,8 @@ footer{padding:22px 16px 40px;color:var(--sub);font-size:17px}footer a{color:inh
 <button type="button" id="big">지도 크게 보기</button>
 <h2>가는 순서</h2><ol id="list"></ol>
 <footer>초록색 네모는 숙소예요. 지도를 크게 열면 두 손가락으로 벌려서 골목과 가게 이름까지 볼 수 있어요. “다음”을 누르면 가는 곳을 차례로 보여 줘요.<br>시간은 조금씩 달라질 수 있어요. 차 타는 시간은 막히지 않을 때 기준이고, 지도의 길은 실제 내비와 조금 다를 수 있어요. 가게 이름은 공개 자료라서 빠졌거나 바뀐 곳이 있어요.</footer></div>
-<script src="maps.js?v=d59547444a"></script><script src="days.js?v=85b7dcbc62"></script><script src="spots.js?v=a49510b840"></script><script src="info.js?v=4b3a8978cf"></script>
-<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script><script src="map.js?v=624573d5a6"></script>
+<script src="maps.js?v=d59547444a"></script><script src="days.js?v=7cea5d4c5e"></script><script src="spots.js?v=e434c7f00c"></script><script src="info.js?v=3beb37f691"></script>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl.js"></script><script src="map.js?v=afe97b5484"></script>
 <script>{
 const $=i=>document.getElementById(i),hm=n=>n<60?n+'분':Math.floor(n/60)+'시간'+(n%60?' '+n%60+'분':'');
 // 아이폰에서 앱 말고 웹으로 열리는 주소(사용자가 확인함)
@@ -106,7 +106,7 @@ function show(){
  const v=V(),L=[];let a=null;
  v.rows.forEach((x,i)=>{if(x.n){a=spot(x);return}
   const nx=v.rows[i+1],b=nx?spot(nx):null,al=k=>ALIAS[k]||k;let key=b?al(a)+'-'+al(b):a==='yang'?'yang-thek':'';
-  if(key)L.push({key,c:x.c,dash:/^(kong-uh|crab-uh|mipo-cafe|cafe-mipo|uh-bay|bay-obok|obok-uh)$/.test(key)})});
+  if(key)L.push({key,c:x.c,dash:/^(kong-uh|crab-uh|mipo-cafe|cafe-mipo|obok-uh)$/.test(key)})});
  M.day(list,L);M.fit(parts()[view].n);
 }
 function now(){const s=list[at];$('now').innerHTML=s?`${s.n}번 · ${s.x.time}<button type="button" id="tocard" aria-label="${s.x.t} 카드 보기"><strong>${s.x.t}</strong></button>${s.x.k?`<a href="${url(s.x.k)}" target="_blank" rel="noopener">자세히</a>`:''}`:`<strong>${D.d}일 전체 길</strong>`;if(s)$('tocard').onclick=()=>card(s.n);$('prev').disabled=at<0;$('next').disabled=at>=list.length-1}
